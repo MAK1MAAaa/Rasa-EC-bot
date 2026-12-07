@@ -27,7 +27,7 @@
 | `config/labels.zh-Hans.json` | 报告标签与图表文案 |
 | `datasets/core/` | `quick` 默认数据集 |
 | `datasets/extended/` | `standard` / `paper` 默认数据集 |
-| `datasets/manifest.json` | 数据集输出与统计 |
+| `datasets/manifest.json` | 数据集输出与统计，路径统一写为仓库相对路径 |
 | `kb_seed/` | 写入后端知识库的种子文档 |
 | `sql/reset_benchmark_state.sql` | 基线状态重置 SQL |
 | `scripts/build_dataset.py` | 重建数据集与 manifest |
@@ -42,8 +42,8 @@
 
 先确认以下文件已经按本机环境配置完成：
 
-- [`backend/.env`](/D:/Github/Rasa-EC-bot/backend/.env)
-- [`rasa/.env`](/D:/Github/Rasa-EC-bot/rasa/.env)
+- `backend/.env`
+- `rasa/.env`
 
 至少检查：
 
@@ -186,15 +186,15 @@ ollama pull qwen3.5:2b
 Windows（推荐在 WSL 中执行）：
 
 ```bash
-cd /mnt/<drive>/path/to/Rasa-EC-bot/LoRA
+cd LoRA
 uv sync
 uv run --with vllm python -m vllm.entrypoints.openai.api_server \
   --host 0.0.0.0 \
   --port 8002 \
-  --model /mnt/<drive>/path/to/Rasa-EC-bot/LoRA/models/Qwen3.5-2B \
+  --model models/Qwen3.5-2B \
   --served-model-name qwen3.5-2b-lora \
   --enable-lora \
-  --lora-modules qwen3.5-2b-lora=/mnt/<drive>/path/to/Rasa-EC-bot/LoRA/outputs/smoke_ec_faq_only/adapter \
+  --lora-modules qwen3.5-2b-lora=outputs/smoke_ec_faq_only/adapter \
   --max-model-len 4096 \
   --max-num-seqs 2 \
   --gpu-memory-utilization 0.55 \
@@ -204,15 +204,15 @@ uv run --with vllm python -m vllm.entrypoints.openai.api_server \
 macOS / Linux：
 
 ```bash
-cd /path/to/Rasa-EC-bot/LoRA
+cd LoRA
 uv sync
 uv run --with vllm python -m vllm.entrypoints.openai.api_server \
   --host 0.0.0.0 \
   --port 8002 \
-  --model /path/to/Rasa-EC-bot/LoRA/models/Qwen3.5-2B \
+  --model models/Qwen3.5-2B \
   --served-model-name qwen3.5-2b-lora \
   --enable-lora \
-  --lora-modules qwen3.5-2b-lora=/path/to/Rasa-EC-bot/LoRA/outputs/smoke_ec_faq_only/adapter \
+  --lora-modules qwen3.5-2b-lora=outputs/smoke_ec_faq_only/adapter \
   --max-model-len 4096 \
   --max-num-seqs 2 \
   --gpu-memory-utilization 0.55 \

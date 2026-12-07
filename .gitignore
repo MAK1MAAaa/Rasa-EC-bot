@@ -10,6 +10,7 @@ ENV/
 .env
 .env.*
 !.env.sample
+!.env.docker.sample
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -88,3 +89,7 @@ tests/benchmark_results/*
 !tests/benchmark_results/.gitkeep
 tests/benchmark_data/*
 !tests/benchmark_data/.gitkeep
+
+design.md
+report.md
+report_presentation.html

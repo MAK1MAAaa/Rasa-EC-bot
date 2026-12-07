@@ -29,25 +29,42 @@
 | `/merchant` | 商家中心 |
 | `/login` / `/register` | 登录与注册 |
 
+## 客服聊天页交互
+
+- 待确认写操作使用后端返回的 `pending_action` 卡片展示摘要和明细，确认/取消按钮只渲染在消息外层 actions 区，避免同一条回复出现两组确认入口。
+- 发送文本、上传图片和快捷提问期间，聊天流末尾会显示非持久化的“正在思考”客服气泡；接口成功或失败后自动消失，不会进入 `localStorage` 会话记录。
+- 客服聊天发送请求使用 90 秒超时，图片上传请求使用 30 秒超时，长耗时 LLM/VLM 响应期间会继续保持等待态，超时后显示系统错误消息。
+
 ## 环境变量
 
-- 使用 `frontend/.env` 作为本地环境文件。
-- 可从 `frontend/.env.sample` 复制一份再修改。
-- 前端通常至少需要配置后端 API 基地址，以及地图服务或实时通信相关地址。
-
-Windows：
+使用 `frontend/.env` 作为本地环境文件，可从 `frontend/.env.sample` 复制：
 
 ```powershell
 cd frontend
 Copy-Item .env.sample .env
 ```
 
-macOS / Linux：
-
 ```bash
 cd frontend
 cp .env.sample .env
 ```
+
+当前支持的关键变量：
+
+- `VITE_DEV_HOST`
+- `VITE_DEV_PORT`
+- `VITE_BACKEND_PROXY_TARGET`
+- `VITE_WS_BASE_URL`
+- `VITE_ENABLE_LOGISTICS_MAP`
+- `VITE_AMAP_JS_KEY`
+- `VITE_AMAP_SECURITY_JS_CODE`
+
+其中：
+
+- `VITE_DEV_HOST` 默认 `0.0.0.0`。
+- `VITE_DEV_PORT` 默认 `5173`。
+- `VITE_BACKEND_PROXY_TARGET` 默认 `http://127.0.0.1:8000`。
+- `VITE_WS_BASE_URL` 为空时，会自动使用当前浏览器访问的主机名和端口。
 
 ## 本地开发
 
@@ -74,6 +91,25 @@ pnpm dev
 cd frontend
 pnpm dev
 ```
+
+## Tailscale 演示方式
+
+如果所有服务都跑在当前 Windows 主机，推荐这样配置：
+
+```env
+VITE_DEV_HOST=0.0.0.0
+VITE_DEV_PORT=5173
+VITE_BACKEND_PROXY_TARGET=http://127.0.0.1:8000
+```
+
+说明：
+
+- Vite 会监听 `0.0.0.0:5173`，因此另一台电脑可以直接访问 `http://<本机 Tailnet IP>:5173`。
+- 浏览器请求 `/api` 和 `/ws` 时，会由 Vite 代理到当前 Windows 主机本机的 `127.0.0.1:8000`。
+- 这意味着后端、Rasa、Ollama、Redis、PostgreSQL 都不需要为了演示暴露到 Tailnet。
+- 如果你切到 LoRA 后端端口 `8001`，只需要把 `VITE_BACKEND_PROXY_TARGET` 改成 `http://127.0.0.1:8001`。
+
+## 构建与预览
 
 构建生产包：
 
@@ -103,8 +139,4 @@ pnpm preview
 
 - 前端默认对接 [../backend/README.md](../backend/README.md) 中的 FastAPI 后端。
 - 聊天页、订单页和商家中心都依赖后端接口返回的数据结构。
-- `/chat` 聊天页当前采用固定面板高度与内部滚动设计，聊天区和会话历史区在桌面端保持同高，超长内容会显示滚动条而不是继续把页面撑高。
-- `/chat` 的会话历史项采用统一卡片高度，长标题会截断到两行，避免列表项大小不一致。
-- `/chat` 的会话历史列表和消息列表都固定从容器顶部连续堆叠，不会在可用高度内被均匀拉散。
-- `/chat` 左侧会话标题默认取当前会话的首条用户问题，新建空会话才显示“新会话”。
-- benchmark 不直接在前端里执行；相关说明统一放在 [../tests/README.md](../tests/README.md)。
+- 如果要让聊天卡片里的商品/订单链接在另一台电脑上可点击，记得把 `backend/.env` 和 `rasa/.env` 里的 `FRONTEND_BASE_URL` 改成 `http://<本机 Tailnet IP>:5173`，不要保留成 `http://localhost:5173`。
